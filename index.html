@@ -562,7 +562,9 @@ addN("Z_E15","Poliklinik E1-E5: Ortopedi, Çocuk Gastro, Metabolizma, Nefroloji,
 addN("Z_E6","Poliklinik E6: Sağlık Kurulu (Heyet Raporu)","Pol. E6: Sağlık Kurulu","Z","E Blok","Z • Pol. E6","ekg",P(65,-BAND_Y),"E Blok zemin kat Poliklinik E6: Sağlık Kurulu.");
 addN("Z_E78","Poliklinik E7-E8: Çocuk Alerji-İmmünoloji, Çocuk Romatoloji & Çocuk Gelişimi","Pol. E7-E8: Çocuk","Z","E Blok","Z • E7-E8","clinic",P(46,-BAND_Y),"E7: İmmünoloji ve Alerji (Çocuk), Çocuk Romatoloji • E8: Çocuk Gelişimi.");
 addN("Z_EGIR","E Blok Poliklinik Girişi & Hasta Kayıt","E Giriş & Hasta Kayıt","Z","E Blok","Z • E Blok Giriş","clinic",P(-43,BAND_Y),"E Blok zemin kat: Poliklinik Girişi ve Hasta Kayıt.");
-addN("Z_ERAD","Görüntüleme Merkezi (Radyoloji), Nükleer Tıp, Radyoaktif İyot & Taş Kırma (ESWL)","Radyoloji & Nükleer Tıp","Z","E Blok","Z • E Blok","clinic",P(-43,-BAND_Y),"E Blok zemin kat: Görüntüleme Merkezi (MR, BT, röntgen), Nükleer Tıp Merkezi, Radyoaktif İyot Tedavi Ünitesi, Taş Kırma Ünitesi (ESWL). C Blok zemin kattaki tabelalar da Radyoaktif İyot ünitesini gösterir.");
+addN("Z_ERAD","Görüntüleme Merkezi (Radyoloji: MR, BT, röntgen) & Taş Kırma (ESWL)","Radyoloji (MR-BT) & ESWL","Z","E Blok","Z • E Blok","clinic",P(-43,-BAND_Y),"E Blok zemin kat: Görüntüleme Merkezi (MR, BT, röntgen) ve Taş Kırma Ünitesi (ESWL).");
+addN("Z_ENUK","Nükleer Tıp Merkezi & İzotoplu (Radyoaktif İyot) Tedavi Ünitesi","Nükleer Tıp & İzotoplu Tedavi","Z","E Blok","Z • E Blok (doğu uç)","clinic",P(82,0),"Zemin kat, ana caddenin doğu ucunda: Nükleer Tıp Merkezi ve İzotoplu (Radyoaktif İyot) Tedavi Ünitesi. Burada dış kapı yoktur.","Yeri saha gözlemiyle (batı girişinden caddenin sonu) belirlendi; ayrıntılı yerleşim doğrulanmadı.");
+addE("R_E_Z","Z_ENUK","Ana caddenin doğu ucundaki “Nükleer Tıp” ve “İzotoplu Tedavi” tabelalarını izleyin");
 addE(mallWpId(23,"Z"),"Z_E15","“Poliklinik E1 - E5” tabelalarını izleyin");
 addE(mallWpId(65,"Z"),"Z_E6","“Poliklinik E6 • Sağlık Kurulu” tabelasını izleyin");
 addE(mallWpId(46,"Z"),"Z_E78","“Poliklinik E7 - E8” tabelasını izleyin");
@@ -646,16 +648,15 @@ addDoor("D_AMB_B","A",34,63,"Genel Acil / Ambulans Girişi (ön cephe, sağ)","G
 addDoor("D_BATI","Z",-100,0,"Batı / Poliklinik Girişi (zemin kat)","Batı (Poliklinik) Girişi",
   "Poliklinik tarafındaki ana giriş; poliklinik katıyla aynı katta, zemin (Z) kattadır. Girişin yakınındaki yürüyen merdivenler alt zemin (A) kata, Çocuk Polikliniği (E9) ve Acil tarafına iner.","Kat saha gözlemiyle belirlendi (panoda Z yazıyor).",
   [["R_W_Z","Bağlantı"]]);
-addDoor("D_DOGU","Z",100,0,"Doğu Girişi","Doğu Girişi (?)",
-  "Batı girişinin karşı cephesindeki giriş; batıyla aynı katta, zemin (Z) kattadır.","Kat saha gözlemiyle belirlendi (batıyla aynı). Doğu yürüyen merdivenlerinin yeri hâlâ batıdan varsayıldı; yerinde doğrulayın.",
-  [["R_E_Z","Bağlantı"]]);
-/* Yürüyen merdivenler: Z (zemin) ↔ A (alt zemin), girişten ~50 m içeride. Doğu tarafı batının aynası olarak varsayılmıştır (doğrulanmadı). */
-const ESC_X=50;
+/* Saha gözlemi: batı girişinden ana caddeyi izleyince doğu uçta dış kapı YOK; orada Nükleer Tıp ve İzotoplu Tedavi birimleri var.
+   Bu yüzden "Doğu Girişi" kaldırıldı. Doğu yürüyen merdiveni B kule girişine ~20-25 m'dedir (ana caddenin doğu kısmı). */
+/* Yürüyen merdivenler: Z (zemin) ↔ A (alt zemin). Batıda girişten ~50 m içeride; doğuda ana caddenin doğu kısmında (podyum kenarından ~25 m içeride). */
+const ESC_X=50, ESC_XE=62;
 function addEsc(key,sx,doorId,side,ringId,verified){
-  const a=`A_${key}_ESC`, z=`Z_${key}_HOL`, note=verified?"":"Doğu tarafı batının simetriği olarak varsayıldı; doğrulanmadı.";
-  addN(a,`${side} giriş holü • yürüyen merdivenler (A, alt zemin) → Z’ye çıkış`,"Yürüyen Merdiven ↑ Z","A","Giriş",`A • ${side} giriş holü`,"esc",P(sx*ESC_X,0),`${side} giriş holünün alt zemin katındaki yürüyen merdivenler; zemin kata (Z) çıkılır.`,note);
-  addN(z,`${side} giriş holü • yürüyen merdivenler (Z, zemin) → A’ya iniş`,"Yürüyen Merdiven ↓ A","Z","Giriş",`Z • ${side} giriş holü`,"esc",P(sx*ESC_X,0),`${side} girişinden yaklaşık ${ESC_X} m içeride, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`,note);
-  addE(doorId,z,`Girişten yaklaşık ${ESC_X} m ilerleyip “Yürüyen merdivenler” tabelasını izleyin`,`${side} girişine ilerleyin`);
+  const a=`A_${key}_ESC`, z=`Z_${key}_HOL`, note=verified?"":"Yeri saha ölçüsüne göre yaklaşıktır; doğrulayın.", ex=sx<0?-ESC_X:ESC_XE, hol=doorId?`${side} giriş holü`:`${side} holü`;
+  addN(a,`${hol} • yürüyen merdivenler (A, alt zemin) → Z’ye çıkış`,"Yürüyen Merdiven ↑ Z","A","Giriş",`A • ${hol}`,"esc",P(ex,0),`${hol} alt zemin katındaki yürüyen merdivenler; zemin kata (Z) çıkılır.`,note);
+  addN(z,`${hol} • yürüyen merdivenler (Z, zemin) → A’ya iniş`,"Yürüyen Merdiven ↓ A","Z","Giriş",`Z • ${hol}`,"esc",P(ex,0),doorId?`${side} girişinden yaklaşık ${ESC_X} m içeride, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`:`Ana caddenin doğu kısmında, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`,note);
+  if(doorId) addE(doorId,z,`Girişten yaklaşık ${ESC_X} m ilerleyip “Yürüyen merdivenler” tabelasını izleyin`,`${side} girişine ilerleyin`);
   [sx<0?-43:46, sx<0?-62:65].forEach(x=>{
     addE(a,mallWpId(x,"A"),"Ana caddeye (alt zemin) ilerleyin","Yürüyen merdivenlere (alt zemin) dönün");
     addE(z,mallWpId(x,"Z"),"Ana caddeye (zemin kat) ilerleyin","Yürüyen merdivenlerin başına (Z) dönün");
@@ -664,7 +665,7 @@ function addEsc(key,sx,doorId,side,ringId,verified){
   ADJ[z].push({to:a,w:30,vertical:true,hint:"Yürüyen merdivenle A (Alt Zemin) katına inin"});
 }
 addEsc("BATI",-1,"D_BATI","Batı","R_W_Z",true);
-addEsc("DOGU", 1,"D_DOGU","Doğu","R_E_Z",false);
+addEsc("DOGU", 1,null,"Doğu cadde","R_E_Z",false);
 
 const UNITS = Object.values(NODES).filter(n => n.type !== "elev" && n.type !== "esc" && n.type !== "junc");
 
@@ -777,7 +778,7 @@ function scheduleOverlay(){
 }
 /* Uzaktan bakışta sade görünüm eşiği (piksel/birim): bunun altında A–D küçük rozet, birimler nokta olur */
 const SIMPLE_PPU=0.42;
-const DOOR_TINY={D_BATI:"Batı Giriş",D_DOGU:"Doğu Giriş (?)",D_ACIL:"Acil",D_AMB_C:"K-Ç Acil",D_AMB_B:"Genel Acil"};
+const DOOR_TINY={D_BATI:"Batı Giriş",D_ACIL:"Acil",D_AMB_C:"K-Ç Acil",D_AMB_B:"Genel Acil"};
 function minPpu(){ const w=worldBox(), a=availRect(); return Math.min((a.r-a.l)/w.w,(a.b-a.t)/w.h)*0.75; }   // tüm bina görünümünün %75'inden fazla uzaklaşılamaz
 function clampView(){   // görünür alanın merkezi bina sınırının çok dışına çıkamaz (kaybolma önlenir)
   const w=worldBox(), a=availRect(), r=vp.getBoundingClientRect(), p=r.width/vb.w;
@@ -1334,7 +1335,6 @@ const ENTRANCES=[
   ["D_BATI","fa-door-open","Batı (Poliklinik) Girişi","Poliklinik tarafı • Z (zemin) kat, yürüyen merdivenli hol"],
   ["D_AMB_C","fa-baby-carriage","Kadın-Çocuk Acil Girişi","Ön cephe sol • A kat"],
   ["D_AMB_B","fa-truck-medical","Genel Acil / Ambulans Girişi","Ön cephe sağ • A kat"],
-  ["D_DOGU","fa-door-open","Doğu Girişi","Z (zemin) kat • yürüyen merdiven yeri batıdan varsayıldı, doğrulanmadı"],
   ["Z_CGIR","fa-door-open","C Blok Poliklinik Girişi","Zemin kat • Kadın Doğum, Çocuk, Radyoloji"],
   ["H_ES_B2","fa-square-parking","Kapalı Otopark B2","E Blok güney asansörleri önü"],
   ["H_ES_B3","fa-square-parking","Kapalı Otopark B3","E Blok güney asansörleri önü"]
