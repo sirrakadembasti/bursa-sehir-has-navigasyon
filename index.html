@@ -628,7 +628,7 @@ podUnit("B3_E_MESCIT","B3",-12,-24,"Erkek Mescidi (E Blok B3) & Otopark","🕌 E
 
 /* --- DIŞ GİRİŞ KAPILARI ---
    Kaynaklar: hava fotoğrafları (ön cephe: ortada “Acil Servis”, iki yanda “Ambulans” saçakları),
-   saha gözlemi (batı ve doğu girişleri poliklinik katıyla aynı katta, Z; panoda Z yazıyor),
+   saha gözlemi (batı girişi zemin altı A katına, doğu girişi zemin Z katına açılır),
    kat panoları (E ve C Blok “Poliklinik Girişi”). Ön cephe güneye bakıyor varsayımıyla batı = sol, doğu = sağ. */
 const addDoor=(id,f,mx,my,name,short,desc,note,links)=>{
   addN(id,name,short,f,"Giriş",`${f} • Dış kapı`,"door",P(mx,my),desc,note);
@@ -643,20 +643,22 @@ addDoor("D_AMB_C","A",-34,63,"Kadın-Çocuk Acil / Ambulans Girişi (ön cephe, 
 addDoor("D_AMB_B","A",34,63,"Genel Acil / Ambulans Girişi (ön cephe, sağ)","Genel Acil Girişi",
   "Ön cephenin sağ (B Blok) tarafındaki ambulans saçağı.","Saçağın Genel Acil’e açıldığı hava fotoğrafından çıkarıldı; yerinde doğrulayın.",
   [["R_SE_A","Bağlantı"],["H_BK_A","B Blok köşe asansör holüne ilerleyin; “Acil Servis” tabelalarını izleyin"]]);
-/* Saha gözlemi (kullanıcı, hastanede): batı ve doğu girişleri poliklinik katıyla aynı katta, yani Z (zemin); kat panosunda "Z" yazıyor.
-   Eski varsayım (resmi siteden: batı girişi alt zemin) saha gözlemiyle çeliştiği için Z'ye alındı. Yürüyen merdivenler girişin yanından A'ya iner. */
-addDoor("D_BATI","Z",-100,0,"Batı / Poliklinik Girişi (zemin kat)","Batı (Poliklinik) Girişi",
-  "Poliklinik tarafındaki ana giriş; poliklinik katıyla aynı katta, zemin (Z) kattadır. Girişin yakınındaki yürüyen merdivenler alt zemin (A) kata, Çocuk Polikliniği (E9) ve Acil tarafına iner.","Kat saha gözlemiyle belirlendi (panoda Z yazıyor).",
-  [["R_W_Z","Bağlantı"]]);
-/* Saha gözlemi: batı girişinden ana caddeyi izleyince doğu uçta dış kapı YOK; orada Nükleer Tıp ve İzotoplu Tedavi birimleri var.
-   Bu yüzden "Doğu Girişi" kaldırıldı. Doğu yürüyen merdiveni B kule girişine ~20-25 m'dedir (ana caddenin doğu kısmı). */
+/* Saha gözlemi (kullanıcı, hastanede; en son ve kesin bulgu): BATI girişi zemin altı (A) kata açılır; DOĞU girişi zemin (Z) kata açılır.
+   Batı girişinden girip ana caddeyi (yürüyen merdivenle Z'ye çıkıp) doğuya izleyince caddenin ucunda dış kapı yoktur; orada Nükleer Tıp ve
+   İzotoplu Tedavi birimleri vardır. Doğu girişi Z katındadır ama bu caddenin ucunda değildir; tam yeri bilinmiyor (aşağıda varsayım). */
+addDoor("D_BATI","A",-100,0,"Batı / Poliklinik Girişi (zemin altı, A katı)","Batı (Poliklinik) Girişi",
+  "Poliklinik tarafındaki ana giriş; zemin altı (A) kata açılır. Girişten yaklaşık 50 m içeride yürüyen merdivenlerle poliklinik ve hasta kayıt alanının bulunduğu zemin kata (Z) çıkılır; Çocuk Polikliniği (E9) yürüyen merdivenlerin yanındadır.","Kat saha gözlemiyle doğrulandı.",
+  [["R_W_A","Bağlantı"]]);
+addDoor("D_DOGU","Z",100,40,"Doğu Girişi (zemin kat)","Doğu Girişi (?)",
+  "Zemin (Z) kata açılan giriş; ana caddenin ucunda değildir (orada Nükleer Tıp var).","Kat saha gözlemiyle doğrulandı (Z). Binadaki tam yeri ve hangi koridora bağlandığı bilinmiyor; harita konumu varsayımdır, yerinde doğrulayın.",
+  [["R_SE_Z","Bağlantı"]]);
 /* Yürüyen merdivenler: Z (zemin) ↔ A (alt zemin). Batıda girişten ~50 m içeride; doğuda ana caddenin doğu kısmında (podyum kenarından ~25 m içeride). */
 const ESC_X=50, ESC_XE=62;
 function addEsc(key,sx,doorId,side,ringId,verified){
   const a=`A_${key}_ESC`, z=`Z_${key}_HOL`, note=verified?"":"Yeri saha ölçüsüne göre yaklaşıktır; doğrulayın.", ex=sx<0?-ESC_X:ESC_XE, hol=doorId?`${side} giriş holü`:`${side} holü`;
   addN(a,`${hol} • yürüyen merdivenler (A, alt zemin) → Z’ye çıkış`,"Yürüyen Merdiven ↑ Z","A","Giriş",`A • ${hol}`,"esc",P(ex,0),`${hol} alt zemin katındaki yürüyen merdivenler; zemin kata (Z) çıkılır.`,note);
-  addN(z,`${hol} • yürüyen merdivenler (Z, zemin) → A’ya iniş`,"Yürüyen Merdiven ↓ A","Z","Giriş",`Z • ${hol}`,"esc",P(ex,0),doorId?`${side} girişinden yaklaşık ${ESC_X} m içeride, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`:`Ana caddenin doğu kısmında, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`,note);
-  if(doorId) addE(doorId,z,`Girişten yaklaşık ${ESC_X} m ilerleyip “Yürüyen merdivenler” tabelasını izleyin`,`${side} girişine ilerleyin`);
+  addN(z,`${hol} • yürüyen merdivenler (Z, zemin) → A’ya iniş`,"Yürüyen Merdiven ↓ A","Z","Giriş",`Z • ${hol}`,"esc",P(ex,0),doorId?`${side} giriş holünden yürüyen merdivenle çıkılan zemin kat holü; poliklinikler ve hasta kayıt buradan geçilir.`:`Ana caddenin doğu kısmında, zemin kattaki yürüyen merdivenler; alt zemin (A) kata inilir.`,note);
+  if(doorId) addE(doorId,a,`Girişten yaklaşık ${ESC_X} m ilerleyip “Yürüyen merdivenler” tabelasını izleyin`,`${side} girişine ilerleyin`);
   [sx<0?-43:46, sx<0?-62:65].forEach(x=>{
     addE(a,mallWpId(x,"A"),"Ana caddeye (alt zemin) ilerleyin","Yürüyen merdivenlere (alt zemin) dönün");
     addE(z,mallWpId(x,"Z"),"Ana caddeye (zemin kat) ilerleyin","Yürüyen merdivenlerin başına (Z) dönün");
@@ -778,7 +780,7 @@ function scheduleOverlay(){
 }
 /* Uzaktan bakışta sade görünüm eşiği (piksel/birim): bunun altında A–D küçük rozet, birimler nokta olur */
 const SIMPLE_PPU=0.42;
-const DOOR_TINY={D_BATI:"Batı Giriş",D_ACIL:"Acil",D_AMB_C:"K-Ç Acil",D_AMB_B:"Genel Acil"};
+const DOOR_TINY={D_BATI:"Batı Giriş",D_DOGU:"Doğu Giriş (?)",D_ACIL:"Acil",D_AMB_C:"K-Ç Acil",D_AMB_B:"Genel Acil"};
 function minPpu(){ const w=worldBox(), a=availRect(); return Math.min((a.r-a.l)/w.w,(a.b-a.t)/w.h)*0.75; }   // tüm bina görünümünün %75'inden fazla uzaklaşılamaz
 function clampView(){   // görünür alanın merkezi bina sınırının çok dışına çıkamaz (kaybolma önlenir)
   const w=worldBox(), a=availRect(), r=vp.getBoundingClientRect(), p=r.width/vb.w;
@@ -1332,7 +1334,8 @@ function renderLiveRouteAndUser(){ renderOverlay(); }
 const DEFAULT_START="D_BATI"; let usingDefaultStart=false;
 const ENTRANCES=[
   ["D_ACIL","fa-truck-medical","Acil Servis Girişi","Ön cephe ortası • A (alt zemin) kat"],
-  ["D_BATI","fa-door-open","Batı (Poliklinik) Girişi","Poliklinik tarafı • Z (zemin) kat, yürüyen merdivenli hol"],
+  ["D_BATI","fa-door-open","Batı (Poliklinik) Girişi","Poliklinik tarafı • A (zemin altı) kat, yürüyen merdivenle Z'ye çıkılır"],
+  ["D_DOGU","fa-door-open","Doğu Girişi","Z (zemin) kat • tam yeri doğrulanmadı"],
   ["D_AMB_C","fa-baby-carriage","Kadın-Çocuk Acil Girişi","Ön cephe sol • A kat"],
   ["D_AMB_B","fa-truck-medical","Genel Acil / Ambulans Girişi","Ön cephe sağ • A kat"],
   ["Z_CGIR","fa-door-open","C Blok Poliklinik Girişi","Zemin kat • Kadın Doğum, Çocuk, Radyoloji"],
