@@ -1022,7 +1022,13 @@ function renderGeometry(){
     // oda ayrımları + ortadaki koridor
     for(let i=1;i<=9;i++){ const t=0.12+0.86*i/10; [-1,1].forEach(sd=>{ const a=wingPt(k,t,sd*3), b=wingPt(k,t,sd*WING_W/2);
       g+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${st.st}" stroke-width="1.4" opacity=".35"/>`; }); }
-    g+=`<polygon points="${polyStr([[0.02,1],[0.97,1],[0.97,-1],[0.02,-1]].map(([t,s])=>wingPt(k,t,s*2.6)))}" fill="#a7d7d0" opacity="${isPark?.55:.9}"/></g>`;
+    g+=`<polygon points="${polyStr([[0.02,1],[0.97,1],[0.97,-1],[0.02,-1]].map(([t,s])=>wingPt(k,t,s*2.6)))}" fill="#a7d7d0" opacity="${isPark?.55:.9}"/>`;
+    // Yan hol cepleri (tahliye planı: koridora bitişik, birbirine göre kaydırılmış iki geniş hol; ağız kısmı yangın kapısı)
+    if(!isPark) [[0.30,0.52,1],[0.56,0.78,-1]].forEach(([t0,t1,sd])=>{
+      g+=`<polygon points="${polyStr([[t0,2.4],[t1,2.4],[t1,7.2],[t0,7.2]].map(([t,o])=>wingPt(k,t,sd*o)))}" fill="#a7d7d0" opacity=".9"/>`;
+      const a=wingPt(k,t0,sd*2.6), b=wingPt(k,t1,sd*2.6);
+      g+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${st.st}" stroke-width="1.6" stroke-dasharray="5,4" opacity=".6"/>`; });
+    g+=`</g>`;
   });
   if(hasPod){
     g+=`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="24" fill="${isPark?MAP.podiumPark:'#ffffff'}" ${union?'stroke="none"':`stroke="${MAP.podiumStroke}" stroke-width="3.5"`}/>`;
@@ -1786,6 +1792,8 @@ function setFloat(icon,badge,text){
 }
 function toolCenterUser(){
   const u=userPos();
+  // Hedef seçilmediyse rota yoktur; elle seçilmiş başlangıç noktasını konum say
+  if(!u && validStart(startId) && !usingDefaultStart){ const n=NODES[startId]; if(n.floor!==activeFloor){ activeFloor=n.floor; renderMapFloor(); } centerOn(n.x,n.y); toast(`Seçtiğiniz başlangıç gösteriliyor: ${n.short}`); return; }
   if(!u){ showNotice("warn","Konumunuz henüz belli değil. Önce bulunduğunuz yeri seçin.",[{label:"Neredeyim?",fn:()=>openPicker("start")}]); return; }
   centerOnUser(); toast("Konumunuz gösteriliyor; harita sizi takip ediyor");
 }
