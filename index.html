@@ -653,7 +653,7 @@ addDoor("D_DOGU","Z",100,40,"Doğu Girişi (zemin kat)","Doğu Girişi (?)",
   "Zemin (Z) kata açılan giriş; ana caddenin ucunda değildir (orada Nükleer Tıp var).","Kat saha gözlemiyle doğrulandı (Z). Binadaki tam yeri ve hangi koridora bağlandığı bilinmiyor; harita konumu varsayımdır, yerinde doğrulayın.",
   [["R_SE_Z","Bağlantı"]]);
 /* Yürüyen merdivenler: Z (zemin) ↔ A (alt zemin). Batıda girişten ~50 m içeride; doğuda ana caddenin doğu kısmında (podyum kenarından ~25 m içeride). */
-const ESC_X=50, ESC_XE=62;
+const ESC_X=50, ESC_XE=65;
 function addEsc(key,sx,doorId,side,ringId,verified){
   const a=`A_${key}_ESC`, z=`Z_${key}_HOL`, note=verified?"":"Yeri saha ölçüsüne göre yaklaşıktır; doğrulayın.", ex=sx<0?-ESC_X:ESC_XE, hol=doorId?`${side} giriş holü`:`${side} holü`;
   addN(a,`${hol} • yürüyen merdivenler (A, alt zemin) → Z’ye çıkış`,"Yürüyen Merdiven ↑ Z","A","Giriş",`A • ${hol}`,"esc",P(ex,0),`${hol} alt zemin katındaki yürüyen merdivenler; zemin kata (Z) çıkılır.`,note);
@@ -668,6 +668,7 @@ function addEsc(key,sx,doorId,side,ringId,verified){
 }
 addEsc("BATI",-1,"D_BATI","Batı","R_W_Z",true);
 addEsc("DOGU", 1,null,"Doğu cadde","R_E_Z",false);
+addE("D_DOGU","Z_DOGU_HOL","Girişten yaklaşık 35 m ilerleyip “Yürüyen merdivenler” tabelasını izleyin","Doğu girişine ilerleyin",35);
 
 const UNITS = Object.values(NODES).filter(n => n.type !== "elev" && n.type !== "esc" && n.type !== "junc");
 
