@@ -1793,8 +1793,11 @@ function setFloat(icon,badge,text){
 function toolCenterUser(){
   const u=userPos();
   // Hedef seçilmediyse rota yoktur; elle seçilmiş başlangıç noktasını konum say
-  if(!u && validStart(startId) && !usingDefaultStart){ const n=NODES[startId]; if(n.floor!==activeFloor){ activeFloor=n.floor; renderMapFloor(); } centerOn(n.x,n.y); toast(`Seçtiğiniz başlangıç gösteriliyor: ${n.short}`); return; }
-  if(!u){ showNotice("warn","Konumunuz henüz belli değil. Önce bulunduğunuz yeri seçin.",[{label:"Neredeyim?",fn:()=>openPicker("start")}]); return; }
+  const f=sens.fix, gpsTxt=f?`GPS konumunuzu aldı (±${Math.round(f.acc)} m) ama bina içinde kat ve koridoru ayırt edemez; `:"";
+  if(!u && validStart(startId) && !usingDefaultStart){ const n=NODES[startId]; if(n.floor!==activeFloor){ activeFloor=n.floor; renderMapFloor(); } centerOn(n.x,n.y);
+    if(f) showNotice("info",`${gpsTxt}harita, sizin seçtiğiniz başlangıcı gösteriyor: ${n.short}. Yeriniz değiştiyse yeniden seçin.`,[{label:"Yeri değiştir",fn:()=>openPicker("start")}]);
+    else toast(`Seçtiğiniz başlangıç gösteriliyor: ${n.short}`); return; }
+  if(!u){ showNotice("warn",`${gpsTxt||"Konumunuz henüz belli değil. "}Bulunduğunuz yeri listeden ya da haritadan seçin; konumunuz o noktadan başlar.`,[{label:"Neredeyim?",fn:()=>openPicker("start")}]); return; }
   centerOnUser(); toast("Konumunuz gösteriliyor; harita sizi takip ediyor");
 }
 function toolFitRoute(){
