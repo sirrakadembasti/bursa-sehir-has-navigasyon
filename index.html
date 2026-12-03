@@ -309,6 +309,17 @@ details>summary::-webkit-details-marker{display:none}
   <button onclick="closeTapCard()" aria-label="Kapat" style="border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:0 4px;cursor:pointer">×</button></div>
   <div style="display:flex;gap:8px;margin-top:8px"><button onclick="tapCardGo()" style="flex:1;border:0;border-radius:12px;padding:9px 10px;background:#15803d;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer">Rota çiz</button><button onclick="tapCardStart()" style="flex:1;border:1px solid var(--bd,#cbd5e1);border-radius:12px;padding:9px 10px;background:transparent;color:inherit;font-weight:800;font-size:12.5px;cursor:pointer">Buradayım</button></div>
 </div>
+<!-- Rota çubuğu: panel kapalıyken haritanın altında rota özeti + tek ana düğme -->
+<div id="routeBar" class="hidden fixed z-30 ui-panel bg-white border border-slate-200 rounded-2xl shadow-lg p-2" style="left:64px;right:12px;max-width:520px">
+  <button onclick="openPicker('dest')" class="block w-full text-left min-w-0" aria-label="Hedefi değiştir">
+    <span id="rbText" class="block text-[12px] font-extrabold text-slate-900 truncate"></span>
+    <span id="rbSub" class="block text-[10.5px] font-semibold text-slate-500 truncate"></span>
+  </button>
+  <div class="flex gap-1.5 mt-1.5">
+    <button id="rbMain" class="flex-1 bg-emerald-700 text-white rounded-xl py-2 text-[12.5px] font-extrabold flex items-center justify-center gap-1.5"></button>
+    <button onclick="togglePanel(true)" class="shrink-0 px-3 rounded-xl border border-slate-300 text-slate-700 text-[12px] font-extrabold" aria-label="Adım adım tarifi aç"><i class="fa-solid fa-list-ol"></i> Adımlar</button>
+  </div>
+</div>
 <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-[60] bg-slate-900/95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-lg max-w-[90vw] text-center pointer-events-none" style="bottom:calc(env(safe-area-inset-bottom,0px) + 24px)" role="status" aria-live="polite"></div>
 
 <!-- 3. HARİTA ARAÇLARI (başparmak erişimi) -->
@@ -789,7 +800,8 @@ function availRect(){
   const left=(panelOpen()&&isWide())?$("sidePanel").offsetWidth+30:10;
   const rr=$("floorRail"), rrr=rr.getBoundingClientRect(), ts=$("toolStack").getBoundingClientRect(), railFixed=getComputedStyle(rr).position==="fixed";
   const right=r.width-(railFixed?Math.max(rrr.width,ts.width>70?0:ts.width)+18:10);   // dikey (dar) ekranda kat şeridi üstte satır; haritaya tam genişlik
-  let bottom=r.height-16; if(ts.width>70) bottom=Math.min(bottom,ts.top-r.top-8);   // kısa yatay ekranda araçlar satır olur
+  let bottom=r.height-16; if(ts.width>70) bottom=Math.min(bottom,ts.top-r.top-8);
+  const rb=$("routeBar"); if(rb&&!rb.classList.contains("hidden")) bottom=Math.min(bottom,rb.getBoundingClientRect().top-r.top-8);   // kısa yatay ekranda araçlar satır olur
   return {l:left,t:top,r:Math.max(left+120,right),b:Math.max(top+120,bottom),W:r.width,H:r.height};
 }
 function worldBox(){   // binanın kendi sınırı + küçük pay (çerçeve ve dış etiket yok)
@@ -1388,6 +1400,30 @@ function updateRouteFields(){
   $("headerDestTxt").textContent=d?`${d.short} • ${floorLabel(d.floor)}`:"Nereye gitmek istiyorsunuz?";
   $("headerDestTxt").classList.toggle("text-slate-400",!d);
 }
+/* Rota çubuğu: haritanın altında; tek ana düğme duruma göre değişir (başlat / yürüdüm / kata vardım / başa al / durdur) */
+function updateRouteBar(){
+  const b=$("routeBar"); if(!b) return;
+  const show=validDest(destId)&&routePath.length>1&&!panelOpen();
+  b.classList.toggle("hidden",!show); if(!show){ return; }
+  const s=NODES[startId], d=NODES[destId];
+  $("rbText").textContent=`${s.short} → ${d.short}`;
+  $("rbSub").textContent=`${$("etaMin").textContent} ${$("etaDist").textContent} • ${$("routeFloors").textContent}`.trim();
+  const m=$("rbMain"); let lbl,ic,fn;
+  if(nav.arrived){ lbl="Hedefe vardınız • başa al"; ic="rotate-left"; fn=resetWalkToStart; }
+  else if(awaitingElevator()){ lbl="Kata vardım, devam et"; ic="elevator"; fn=confirmElevator; }
+  else if(nav.active&&nav.mode==="manual"){ lbl="Yürüdüm, +10 m ilerle"; ic="shoe-prints"; fn=manualStep; }
+  else if(nav.active){ lbl="Durdur"; ic="pause"; fn=toggleLiveWalk; }
+  else { lbl="Yol tarifini başlat"; ic="location-arrow"; fn=toggleLiveWalk; }
+  m.innerHTML=`<i class="fa-solid fa-${ic}"></i> ${lbl}`; m.onclick=fn;
+  placeRouteBar();
+}
+function placeRouteBar(){   // araç düğmelerinin hemen üstüne
+  const b=$("routeBar"), ts=$("toolStack"); if(!b||b.classList.contains("hidden")) return;
+  const tr=ts.getBoundingClientRect(), wideTools=tr.width<=70;
+  b.style.bottom=(wideTools?14:Math.max(14,innerHeight-tr.top+8))+"px";
+  b.style.right=(wideTools?(tr.width+24):12)+"px";
+}
+addEventListener("resize",()=>{ try{ placeRouteBar(); }catch(e){} });
 function setRouteState(state){
   $("routeSection").classList.toggle("hidden",state!=="route");
   $("quickSection").classList.toggle("hidden",state==="route");
@@ -1473,6 +1509,7 @@ function updateHeading(){
 function setTurn(icon,badge,text,elev){
   $("btnElevDone").classList.toggle("hidden",!elev);
   $("btnStepGo").classList.toggle("hidden",!(nav.mode==="manual"&&!elev&&!nav.arrived));
+  updateRouteBar();
   $("manualTxt").textContent="+10 m ilerle";
   setFloat(icon,badge,text);
 }
@@ -1788,6 +1825,7 @@ function togglePickMode(on){
 function togglePanel(open){
   if(open===undefined) open=!panelOpen();
   document.body.classList.toggle("panel-closed",!open);
+  updateRouteBar();
   setTimeout(()=>{ if(isWide()&&!userMoved) fitSmart(); },300);
 }
 function closePanelOnMobile(){ if(!isWide()&&panelOpen()) togglePanel(false); }
