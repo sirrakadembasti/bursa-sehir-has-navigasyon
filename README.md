@@ -43,7 +43,7 @@ Hastane ortada bir podyum (E Blok) ve çevresindeki dört kuleden (A, B, C, D) o
 
 1. **Konum:** Uygulama açılınca konum izni ister. Başlangıç noktası, kayıtlı bir seçim ya da QR yoksa her zaman **Batı (Poliklinik) Girişi** olarak gelir (GPS kapalıyken de). GPS bina içinde kat ve kapıyı ayırt edemediği için başka bir kapıdan girildiyse başlangıç girişler listesinden, birim aramasından ya da haritaya dokunarak değiştirilir.
 2. **Hedef:** Hedef birim seçilince rota hesaplanır ve haritada gösterilir.
-3. **Yürüyüş:** "Yol tarifini başlat" ile konum yürüdükçe ilerler. Asansör ya da yürüyen merdiven adımında, kata varınca **Vardım** düğmesine dokunulur.
+3. **Yürüyüş:** "Yol tarifini başlat" ile konum yürüdükçe ilerler. Asansör ya da yürüyen merdiven adımında, kata varınca **Vardım** düğmesine dokunulur. Telefonda hareket sensörü yoksa ya da izin verilmemişse uygulama elle ilerleme moduna geçer: harita üstündeki "Yürüdüm, +10 m ilerle" düğmesiyle rota ilerletilir (Brave'de site ayarlarından "Hareket sensörleri" izni açılırsa otomatik ilerler).
 4. **Yeni hedef:** Hedefe varıldıktan sonra yeni bir hedef seçilirse rota bulunduğunuz yerden başlar.
 
 ### QR ile otomatik başlangıç
