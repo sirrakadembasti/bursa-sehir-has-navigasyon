@@ -282,7 +282,8 @@ details>summary::-webkit-details-marker{display:none}
       </button>
       <button id="floatClear" onclick="clearRoute(false)" class="hidden flex shrink-0 w-8 h-8 rounded-full bg-rose-600 text-white items-center justify-center text-[13px]" title="Rotayı temizle" aria-label="Rotayı temizle"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <button id="btnElevDone" onclick="confirmElevator()" class="hidden flex w-full bg-white text-emerald-800 text-[12.5px] font-extrabold py-2 items-center justify-center gap-1.5" title="Asansörden indim, devam et" aria-label="Kata vardım, devam et"><i class="fa-solid fa-elevator"></i> Kata vardım, devam et</button>
+    <button id="btnStepGo" onclick="manualStep()" class="hidden flex w-full bg-white text-blue-800 text-[12.5px] font-extrabold py-2.5 items-center justify-center gap-1.5 border-b border-slate-200" aria-label="Yürüdükçe 10 metre ilerle"><i class="fa-solid fa-shoe-prints"></i> Yürüdüm, +10 m ilerle</button>
+    <button id="btnElevDone"onclick="confirmElevator()" class="hidden flex w-full bg-white text-emerald-800 text-[12.5px] font-extrabold py-2 items-center justify-center gap-1.5" title="Asansörden indim, devam et" aria-label="Kata vardım, devam et"><i class="fa-solid fa-elevator"></i> Kata vardım, devam et</button>
   </div>
   <!-- Kat seçici + pusula: dar (dikey) ekranda yatay satır, geniş ekranda sağ kenarda dikey şerit -->
   <div id="floorRow" class="flex items-center gap-1.5 pointer-events-none">
@@ -1470,6 +1471,7 @@ function updateHeading(){
 }
 function setTurn(icon,badge,text,elev){
   $("btnElevDone").classList.toggle("hidden",!elev);
+  $("btnStepGo").classList.toggle("hidden",!(nav.mode==="manual"&&!elev&&!nav.arrived));
   $("manualTxt").textContent="+10 m ilerle";
   setFloat(icon,badge,text);
 }
@@ -1675,9 +1677,11 @@ async function toggleLiveWalk(){
       toast("Yürüdükçe konumunuz ilerler. Asansörden inince “Kata vardım”a dokunun."); }
     else if(sens.fix && sens.fix.acc<=15 && Date.now()-sens.lastFixAt<15000){ nav.mode="gps"; setGps("bg-emerald-500","Canlı • GPS"); toast("GPS ile takip ediliyor."); }
     else {
-      stopLiveWalk(true); updateGeoStatus(); togglePanel(true);
-      showNotice("warn",motionOk?"Hareket sensörü veri vermiyor (masaüstü tarayıcı ya da sensör kapalı). Adımları elle ilerletebilir ya da rotayı simülasyonla izleyebilirsiniz.":"Hareket sensörü kullanılamıyor (izin verilmedi ya da cihazda sensör yok). Adımları elle ilerletebilir ya da rotayı simülasyonla izleyebilirsiniz.",
-        [{label:"Simülasyonla göster",fn:startSimulation},{label:"Elle ilerleteceğim",fn:clearNotice}]);
+      // Sensör yok: elle ilerleme moduna geç; haritada üst şeritte "Yürüdüm, +10 m ilerle" düğmesi görünür
+      nav.mode="manual"; setGps("bg-sky-500","Elle ilerleme (sensör yok)"); updateTelemetryUI();
+      toast("Adım sensörü yok. Yürüdükçe üstteki “Yürüdüm, +10 m ilerle”ye dokunun");
+      showNotice("info",(motionOk?"Hareket sensörü veri vermiyor.":"Hareket sensörü kullanılamıyor.")+" Brave’de adres çubuğundaki aslan simgesi → site ayarları → “Hareket sensörleri” izni açılırsa otomatik ilerler. Şimdilik haritanın üstündeki “Yürüdüm, +10 m ilerle” düğmesiyle ilerleyebilirsiniz.",
+        [{label:"Simülasyonla göster",fn:startSimulation}]);
     }
   },1800);
 }
@@ -1696,6 +1700,7 @@ function startSimulation(){
 function setLiveBtn(on){
   $("liveWalkTxt").textContent=on?"Durdur":"Yol tarifini başlat";
   $("liveWalkIcon").innerHTML=`<i class="fa-solid ${on?'fa-pause':'fa-location-arrow'}"></i>`;
+  if(!on) $("btnStepGo").classList.add("hidden");
   $("btnLiveWalk").classList.toggle("bg-rose-600",on); $("btnLiveWalk").classList.toggle("bg-blue-600",!on);
 }
 function stopLiveWalk(silent){
